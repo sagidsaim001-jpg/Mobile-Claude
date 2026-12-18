@@ -37,6 +37,7 @@ export default function Chat({ thread, onMenu, onSessionCreated }) {
       setDraft("");
       if (!thread?.id && result.sessionId) onSessionCreated?.({ id: result.sessionId, title: text.slice(0, 52) });
       else await refresh();
+      window.dispatchEvent(new Event("mobile:sessions-updated"));
     } catch (error) {
       setSendError(error.message || "Message could not be sent.");
     } finally {

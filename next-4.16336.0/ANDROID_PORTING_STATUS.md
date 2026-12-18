@@ -74,8 +74,8 @@ Working branch: `android/arm32-port-foundation`
 
 - Repository and branch access: verified through GitHub.
 - Source audit: initial high-value files inspected; full audit remains in progress.
-- Android Gradle build: CI runs #1-#8 exposed two setup issues: the old Android SDK setup action attempted to install the removed `tools` package, and its `packages` input was initially formatted as multiline text. Workflow now uses `android-actions/setup-android@v4` and a space-separated package list (`platform-tools platforms;android-35 build-tools;35.0.0`). The first post-fix run is queued/in progress; no successful Gradle build is confirmed yet.
-- APK artifact: none produced in this checkpoint.
+- Android Gradle build: CI run #15 passed SDK installation, npm dependency installation and Vite production asset build. The unit-test task failed because local JVM tests called Android's stub `org.json.JSONObject` implementation (two tests failed with `RuntimeException`). Added Robolectric 4.14.1 and configured Android resources for unit tests; tests now run with `RobolectricTestRunner`. The workflow was also updated to checkout@v5, setup-node@v5 and setup-java@v5 to remove the reported Node 20 / setup-java v4 deprecation warnings. The corrected run has not yet completed.
+- APK artifact: none produced in this checkpoint; APK packaging was skipped because unit tests failed in run #15.
 - React bridge smoke test: not run yet. Native `device.info` and `permissions.status` actions exist; provider setup, session persistence and streaming generation remain unimplemented.
 - ARMv7 device installation: not tested.
 - AI provider request/streaming: not tested.

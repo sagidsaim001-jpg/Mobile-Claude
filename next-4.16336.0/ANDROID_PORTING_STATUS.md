@@ -1,0 +1,78 @@
+# Android Porting Status
+
+Project: Mobile Claude Code  
+Upstream baseline: OpenClaude Desktop `next-4.16336.0`  
+Target: Android 13 / API 33 / ARMv7 (`armeabi-v7a`)  
+Repository: `sagidsaim001-jpg/Mobile-Claude`  
+Working branch: `android/arm32-port-foundation`
+
+> Status is evidence-based. “Partial” means code exists but the Android implementation or end-to-end test is incomplete. No feature is marked complete without a passing implementation test on the target ABI.
+
+## Initial audit findings (2026-12-18)
+
+- The repository contains the desktop source under `next-4.16336.0/`; the current `main` head at audit time was `fea597542f5bece01bc27fd6b22723786ae9e693`.
+- The mobile prototype is `app/mobile/` with `App.jsx`, Chat and Code screens, Drawer, Composer, styles and `bridge.js`.
+- `app/mobile/bridge.js` is explicitly an in-memory stand-in. It contains hard-coded example tasks, threads and messages; `session.send` returns `{ok:true}` without contacting a model. It is not a production backend.
+- The desktop action transport is exposed by `app/electron/preload.cjs` as `window.desktop.call(action, params)`, implemented through Electron IPC. It is not available in Android.
+- Desktop process ownership and service logic live in `app/electron/main.cjs` and numerous modules under `app/electron/`.
+- Desktop terminal implementation is `app/electron/terminal-service.cjs` plus `terminal-model.mjs`; it uses Node child processes and `node-pty`. The dependency is declared as `node-pty@1.2.0-beta.14`, and desktop packaging only includes the macOS arm64 prebuild. This is not evidence of ARMv7 Android compatibility.
+- The desktop native computer-use implementation under `app/native/computer-use/` is Swift / Apple-platform code. It cannot be compiled as an Android implementation.
+- `app/package.json` defines a Vite/React build and a macOS Electron packaging pipeline. It also depends on Electron 44, node-pty and Apple-specific native build scripts. This package is not itself an Android build.
+- The root directory of the versioned source has no verified Android Gradle application yet. This branch introduces an Android project foundation separately from desktop source.
+
+## Feature compatibility matrix
+
+| Feature | Original source location | Android replacement / strategy | Status | Test |
+|---|---|---|---|---|
+| Mobile UI shell | `app/mobile/**` | React/Vite static bundle hosted in a locked-down Android WebView | Partial | Source inspected; Android bundle not yet wired |
+| Mock mobile bridge | `app/mobile/bridge.js` | Replace with typed action transport to Kotlin registry and real agent services | Blocked | Confirmed mock data and fake send acknowledgement |
+| Desktop IPC | `app/electron/preload.cjs`, `main.cjs` | Explicit allow-listed Android bridge; no arbitrary method exposure | Partial | Android registry foundation added; end-to-end calls pending |
+| Agent runtime | `app/electron/codex.cjs`, `core-manager.cjs`, `cores/**`, `harness/**` | Provider adapters plus local/remote execution split | Blocked | Full dependency and runtime audit pending |
+| Model providers | `app/electron/cores/**`, model settings modules | HTTP(S) provider clients or authenticated remote agent | Blocked | Provider-specific migration and live connection tests pending |
+| Sessions/history | `app/electron/chat-history.cjs`, session modules | Room/SQLite persistence and session repository | Blocked | Not implemented |
+| Files/workspaces | `app/electron/files.cjs`, `session-file-access.cjs`, `local-projects.mjs` | Storage Access Framework URI grants and scoped file service | Blocked | Not implemented |
+| Terminal | `app/electron/terminal-service.cjs`, `terminal-model.mjs` | Android process runtime only if ABI/dependencies validate; otherwise authenticated remote terminal | Blocked | node-pty desktop prebuild is macOS arm64; ARMv7 PTY not validated |
+| Changes/diff | `app/electron/diff-overview-service.mjs`, `git-status.cjs` | Git/workspace service with actual file snapshots and diff engine | Blocked | Not implemented |
+| Preview | `app/electron/preview-service.cjs`, `preview-launch.mjs` | Isolated local HTTP preview and restricted WebView origin | Blocked | Not implemented |
+| Side chat | `app/electron/btw-sessions.cjs`, `btw-plan-state.cjs` | Separate persisted child conversation/session | Blocked | Not implemented |
+| Background tasks/workflows | `app/electron/background-tasks.cjs`, `workflow-service.cjs`, `routine-runner.mjs` | WorkManager for deferrable work; foreground service for user-visible ongoing execution; remote worker when required | Blocked | Not implemented |
+| MCP | `app/electron/*mcp*`, agent tool modules | Streamable HTTP / supported transports, OAuth and explicit tool approvals | Blocked | Not implemented |
+| Skills/plugins/hooks | `app/electron/extension-packs.cjs`, `plugin-options.cjs`, agent tools | Validated manifests, scoped permissions and runtime adapters | Blocked | Not implemented |
+| Computer use | `app/electron/computer-use/**`, `app/native/computer-use/**` | Android AccessibilityService and user-consented MediaProjection; only public supported actions | Blocked | Swift source identified; Android service not implemented |
+| Secure credentials | Desktop preferences / provider settings | Android Keystore-backed encrypted storage | Partial | Design selected; implementation pending |
+| ARM32 packaging | `app/package.json` desktop package scripts | Android Gradle + NDK only for required native components; ABI verification in CI | Partial | Gradle project foundation added; no APK built yet |
+
+## Platform and dependency constraints
+
+1. Electron IPC, BrowserWindow, macOS AppKit/Swift, ScreenCaptureKit and macOS Accessibility APIs cannot be reused on Android.
+2. Desktop `node-pty` is not automatically portable to Android. A working ARMv7 NDK build and Android process/PTY integration must be proven before local terminal is advertised.
+3. The desktop project’s bundled core executables, Node runtime and native modules require a per-artifact ABI audit. x86_64, macOS arm64 and Android arm64 artifacts cannot be used in an ARMv7 APK.
+4. Android AccessibilityService cannot provide unrestricted device control. MediaProjection requires explicit system consent and may be revoked. Secure surfaces and other apps' private data remain restricted.
+5. Android background execution is constrained by Doze, foreground-service types and user-visible notification requirements. WorkManager is not a substitute for continuous terminal or agent execution.
+6. A remote-agent mode is required for desktop-only tools, full Linux environments or unsupported native binaries. Remote mode must be visibly identified and authenticated.
+
+## Work plan / next checkpoints
+
+- [x] Confirm target repository, baseline and branch.
+- [x] Inspect mobile prototype and confirm mock bridge.
+- [x] Inspect Electron preload/IPC, main process, terminal service/model, core manager and package dependencies.
+- [x] Identify Swift computer-use implementation and macOS-only packaging.
+- [x] Add initial Android Gradle/Kotlin host and allow-listed action registry.
+- [ ] Inspect full `app/src/`, `harness/`, provider registry, action registry and all mobile UI dependencies.
+- [ ] Implement and test React-to-Android bridge contract; remove mock data from production paths.
+- [ ] Implement secure credential persistence and provider connection tests.
+- [ ] Implement persistent sessions and SAF workspace/file access.
+- [ ] Implement local/remote execution capability negotiation.
+- [ ] Implement Android computer-use consent lifecycle.
+- [ ] Add ARMv7 CI build, unit tests, APK ABI inspection and artifact upload.
+- [ ] Validate installation and real provider interaction on physical ARM32 hardware.
+
+## Current build/test evidence
+
+- Repository and branch access: verified through GitHub.
+- Source audit: initial high-value files inspected; full audit remains in progress.
+- Android Gradle build: not run yet.
+- APK artifact: none produced in this checkpoint.
+- ARMv7 device installation: not tested.
+- AI provider request/streaming: not tested.
+- No feature in the matrix is currently marked Complete.

@@ -23,12 +23,17 @@ function useActionList(action, params = {}) {
   const [error, setError] = useState(null);
   useEffect(() => {
     let active = true;
-    call(action, params)
+    const load = () => call(action, params)
       .then((result) => {
         if (active) setItems(Array.isArray(result) ? result : (Array.isArray(result?.items) ? result.items : []));
       })
       .catch((reason) => { if (active) setError(reason.message || String(reason)); });
-    return () => { active = false; };
+    load();
+    window.addEventListener("mobile:sessions-updated", load);
+    return () => {
+      active = false;
+      window.removeEventListener("mobile:sessions-updated", load);
+    };
   }, [action, JSON.stringify(params)]);
   return { items, error };
 }

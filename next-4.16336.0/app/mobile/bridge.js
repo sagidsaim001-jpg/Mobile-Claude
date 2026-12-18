@@ -1,18 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 
-/**
- * Production mobile transport.
- *
- * Android owns an explicit action allow-list exposed as MobileClaudeAndroid.
- * No sample sessions, mock task arrays, or successful fake send responses are
- * provided here. An action that Android has not implemented fails visibly.
- */
+/** Requests are routed to the packaged Android allow-list. */
 export async function call(action, params = {}) {
   const nativeBridge = globalThis.MobileClaudeAndroid;
   if (!nativeBridge || typeof nativeBridge.call !== "function") {
     throw new Error("Android native bridge is unavailable. Open this app inside the installed Android application.");
   }
-
   let result;
   try {
     result = JSON.parse(nativeBridge.call(action, JSON.stringify(params)));
@@ -28,19 +21,15 @@ export async function call(action, params = {}) {
 function useActionList(action, params = {}) {
   const [items, setItems] = useState([]);
   const [error, setError] = useState(null);
-
   useEffect(() => {
     let active = true;
     call(action, params)
       .then((result) => {
-        if (active) setItems(Array.isArray(result) ? result : []);
+        if (active) setItems(Array.isArray(result) ? result : (Array.isArray(result?.items) ? result.items : []));
       })
-      .catch((reason) => {
-        if (active) setError(reason.message || String(reason));
-      });
+      .catch((reason) => { if (active) setError(reason.message || String(reason)); });
     return () => { active = false; };
   }, [action, JSON.stringify(params)]);
-
   return { items, error };
 }
 
@@ -54,18 +43,22 @@ export function useTasks(kind) {
 
 export function useMessages(id) {
   const [items, setItems] = useState([]);
+  const refresh = useCallback(async () => {
+    if (!id) { setItems([]); return []; }
+    const result = await call("messages.list", { sessionId: id });
+    const next = Array.isArray(result?.items) ? result.items : [];
+    setItems(next);
+    return next;
+  }, [id]);
   useEffect(() => {
     let active = true;
-    if (!id) {
-      setItems([]);
-      return () => { active = false; };
-    }
+    if (!id) { setItems([]); return () => { active = false; }; }
     call("messages.list", { sessionId: id })
-      .then((result) => { if (active) setItems(Array.isArray(result) ? result : []); })
+      .then((result) => { if (active) setItems(Array.isArray(result?.items) ? result.items : []); })
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
   }, [id]);
-  return items;
+  return { items, refresh };
 }
 
 export function useComposer(initial = "") {

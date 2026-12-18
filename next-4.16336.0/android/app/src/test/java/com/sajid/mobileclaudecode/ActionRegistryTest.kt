@@ -2,8 +2,11 @@ package com.sajid.mobileclaudecode
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.json.JSONObject
 
+@RunWith(RobolectricTestRunner::class)
 class ActionRegistryTest {
     private val registry = ActionRegistry()
 

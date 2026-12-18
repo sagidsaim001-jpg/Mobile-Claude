@@ -102,13 +102,13 @@
   --accent-pro-900: 250 25.3% 19.4%;
 }
 
-/* ---- CDS 断链修复 ----------------------------------------------------------
-   下面这些 token 在官方应用里由容器上下文赋值，直接搬进 :root 会解析失败：
-   --cds-radius 与 --cds-message-bubble-radius 互相引用（循环 → 0），
-   --cds-text-primary 经 undimmed-text-stays-secondary 一路链到 disabled（35% 黑），
-   --cds-font-size-prose 系列不带 rem-scale（桌面 14px 直接落到手机上偏小）。
-   这里按官方解析后的语义补回真值：气泡半径 16×scale、正文 14×scale、正文色为
-   中性 900。改动集中在 UI 读得到的语义层，不碰原表。 */
+/* ---- CDS token dependency fixes ----------------------------------------------------------
+   These tokens are assigned by container context in the official app; copying them directly into :root causes invalid resolution:
+   --cds-radius and --cds-message-bubble-radius reference each other (cycle resolves to 0),
+   --cds-text-primary chains through undimmed-text-stays-secondary to disabled (35% black),
+   the --cds-font-size-prose family has no rem-scale (desktop 14px renders too small on phones).
+   Restore the resolved semantic values here: bubble radius 16×scale, body text 14×scale, and body color
+   neutral 900. Changes stay in the semantic layer read by the UI; the original token table is untouched. */
 :root {
   --cds-radius: calc(0.75rem * var(--cds-rem-scale));
   --cds-message-bubble-radius: calc(1rem * var(--cds-rem-scale));
@@ -128,14 +128,14 @@
 }
 
 /* ---- iOS surfaces ---------------------------------------------------------
-   实测自真机像素（captures/shots，1320×2868 @3x），与 CDS 暗色作用域逐条对上：
-     列表页底 #0b0b0b = --cds-gray-900 (surface-0)
-     会话/首页底 #151515 = --cds-gray-850 (surface-1)
-     抽屉底 #101010  ≈ --cds-gray-870
-     控件底 = 12.5% 白（#0b0b0b 上得 #2a2a2a、#151515 上得 #323232，两页同一个 alpha）
-     次级控件（模型胶囊）= 19% 白（#151515 上得 #424242）
-     实心药丸 #f9f9f7 = --cds-gray-20
-     spark / 头像橙 #d97757 = --cds-clay                                      */
+   Measured from device pixels (captures/shots, 1320×2868 @3x) and matched against the CDS dark theme:
+     List screen background #0b0b0b = --cds-gray-900 (surface-0)
+     Conversation/home background #151515 = --cds-gray-850 (surface-1)
+     Drawer background #101010  ≈ --cds-gray-870
+     Control background = 12.5% white (#2a2a2a on #0b0b0b, #323232 on #151515; same alpha on both screens)
+     Secondary control (model capsule) = 19% white (#424242 on #151515)
+     Solid pill #f9f9f7 = --cds-gray-20
+     Spark / avatar orange #d97757 = --cds-clay                                      */
 :root {
   --ios-bg: var(--cds-gray-850);
   --ios-bg-list: var(--cds-gray-900);
@@ -179,9 +179,9 @@
   --ios-blue: #007aff;
 }
 
-/* ---- 实测深色配色（claude-ax/captures/shots/01-home.png 采样）----------
-   官方默认深色：对话页 #151515，Code 页 #0B0B0B，控件填充 #343434 / #424242，
-   Talk 药丸 #F9F9F7，星芒 #D97757（正好等于 --cds-clay）。 */
+/* ---- Measured dark palette (sampled from claude-ax/captures/shots/01-home.png)----------
+   Official default dark theme: conversation screen #151515, Code screen #0B0B0B, control fills #343434 / #424242,
+   Talk pill #F9F9F7, spark #D97757 (matches --cds-clay). */
 :root[data-mode='dark'] {
   --ios-bg: #151515;
   --ios-bg-code: #0b0b0b;

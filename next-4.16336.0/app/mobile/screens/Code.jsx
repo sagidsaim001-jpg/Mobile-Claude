@@ -8,7 +8,7 @@ import Icon from "../icons.jsx";
            "Sessions" 52 tall @228 · flat 72-tall rows, glyph 20 @26,
            title 16/21.3 @64, sub 15/19 @64, 8pt unread dot at x=408        */
 
-const statusText = (s) => (s === "running" ? "进行中" : s === "done" ? "已完成" : "等待你");
+const statusText = (s) => (s === "running" ? "In progress" : s === "done" ? "Completed" : "Waiting");
 
 export default function Code({ onMenu, onOpen }) {
   const tasks = useTasks("code");
@@ -16,17 +16,17 @@ export default function Code({ onMenu, onOpen }) {
   return (
     <>
       <header className="nav">
-        <button className="nav-btn" id="drawer-toggle" onClick={onMenu} aria-label="打开侧边栏">
+        <button className="nav-btn" id="drawer-toggle" onClick={onMenu} aria-label="Open navigation">
           <Icon name="Menu" />
         </button>
 
         <div className="nav-title">Code</div>
 
         <div className="nav-capsule">
-          <button className="nav-capsule__clock" aria-label="定时任务">
+          <button className="nav-capsule__clock" aria-label="Scheduled tasks">
             <Icon name="Clock" />
           </button>
-          <button className="nav-capsule__avatar" aria-label="账户">
+          <button className="nav-capsule__avatar" aria-label="Account">
             OY
           </button>
         </div>
@@ -34,14 +34,14 @@ export default function Code({ onMenu, onOpen }) {
 
       <div className="scroll">
         <div className="code-section">
-          <div className="code-label">设备</div>
+          <div className="code-label">Devices</div>
           <button className="code-adddev">
             <Icon name="Add" />
-            <span>添加设备</span>
+            <span>Add device</span>
           </button>
         </div>
 
-        <div className="code-sessions-label">会话</div>
+        <div className="code-sessions-label">Sessions</div>
 
         <div className="code-rows">
           {tasks.length === 0 ? (
@@ -64,19 +64,19 @@ export default function Code({ onMenu, onOpen }) {
                 </span>
               </span>
 
-              {t.unread && <span className="code-row-dot" aria-label="未读" />}
+              {t.unread && <span className="code-row-dot" aria-label="Unread" />}
             </button>
           ))}
         </div>
       </div>
 
       <div className="code-float">
-        <button className="code-search" aria-label="搜索">
+        <button className="code-search" aria-label="Search">
           <Icon name="Search" />
         </button>
         <button className="code-new" onClick={() => onOpen?.(null)}>
           <Icon name="Add" />
-          <span>新建会话</span>
+          <span>New session</span>
         </button>
       </div>
     </>

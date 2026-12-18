@@ -14,7 +14,7 @@ export default function Composer({
 }) {
   const ready = value.trim().length > 0;
   const inThread = variant === "thread";
-  const hint = placeholder || (inThread ? "为这一轮之后排队…" : "与 Claude 对话");
+  const hint = placeholder || (inThread ? "Queue after this turn…" : "Message Claude");
   // the in-thread picker is 118 wide and drops the effort suffix, as shipped
   const modelLabel = model || "Select model";
 
@@ -37,7 +37,7 @@ export default function Composer({
       />
 
       <div className="composer-row">
-        <button className="composer-add" aria-label={inThread ? "添加上下文" : "添加文件和更多"}>
+        <button className="composer-add" aria-label={inThread ? "Add context" : "Add files and more"}>
           <Icon name="Add" />
         </button>
 
@@ -47,7 +47,7 @@ export default function Composer({
         </button>
 
         <div className="composer-end">
-          <button className="composer-mic" aria-label="开始听写">
+          <button className="composer-mic" aria-label="Start dictation">
             <Icon name="Microphone" />
           </button>
 
@@ -56,13 +56,13 @@ export default function Composer({
               className="composer-stop"
               data-ready={ready}
               onClick={() => ready && onSend()}
-              aria-label="发送"
+              aria-label="Send"
             >
               <Icon name="ArrowUp" />
             </button>
           ) : (
             <>
-              <button className="composer-talk" aria-label="开始语音对话">
+              <button className="composer-talk" aria-label="Start voice conversation">
                 <Icon name="Voice" />
                 <span>Talk</span>
               </button>

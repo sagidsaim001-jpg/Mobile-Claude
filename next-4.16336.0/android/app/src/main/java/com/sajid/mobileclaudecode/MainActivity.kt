@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
 
         // The only JavaScript interface exposed to this trusted, packaged origin
         // is an allow-listed action dispatcher. External navigation is blocked.
-        webView.addJavascriptInterface(MobileBridge(ActionRegistry(this)), "MobileClaudeAndroid")
+        webView.addJavascriptInterface(MobileBridge(ActionRegistry()), "MobileClaudeAndroid")
         webView.loadUrl("https://appassets.androidplatform.net/assets/mobile/index.html")
     }
 

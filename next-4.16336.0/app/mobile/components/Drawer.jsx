@@ -65,7 +65,7 @@ export default function Drawer({ open, onClose, activeId, onPick, onCode, onNew 
 
         <div className="drawer-foot">
           <button className="drawer-viewall">
-            查看全部
+            View all
             <Icon name="CaretRight" />
           </button>
 
@@ -73,7 +73,7 @@ export default function Drawer({ open, onClose, activeId, onPick, onCode, onNew 
             <span className="drawer-avatar">OY</span>
             <button className="drawer-new" onClick={onNew}>
               <Icon name="Add" />
-              <span>新建会话</span>
+              <span>New session</span>
             </button>
           </div>
         </div>

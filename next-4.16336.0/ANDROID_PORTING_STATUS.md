@@ -71,7 +71,7 @@ Working branch: `android/arm32-port-foundation`
 
 - Repository and branch access: verified through GitHub.
 - Source audit: initial high-value files inspected; full audit remains in progress.
-- Android Gradle build: not run yet.
+- Android Gradle build: CI run #2 reached Android SDK setup but failed before dependency installation because the setup action attempted to install the obsolete SDK package `tools` ("Failed to find package 'tools'"). The workflow was corrected to request explicit supported packages: `platform-tools`, `platforms;android-35`, and `build-tools;35.0.0`. A post-fix build has not yet completed.
 - APK artifact: none produced in this checkpoint.
 - ARMv7 device installation: not tested.
 - AI provider request/streaming: not tested.

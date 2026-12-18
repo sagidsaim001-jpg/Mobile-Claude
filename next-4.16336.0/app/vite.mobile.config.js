@@ -10,7 +10,7 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   build: {
-    outDir: path.join(appDir, "android/app/src/main/assets/mobile"),
+    outDir: path.join(appDir, "../android/app/src/main/assets/mobile"),
     emptyOutDir: true,
     sourcemap: false,
     target: "es2020",

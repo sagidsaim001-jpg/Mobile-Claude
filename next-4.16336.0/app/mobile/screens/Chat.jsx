@@ -2,23 +2,15 @@ import { useState } from "react";
 import Composer from "../components/Composer.jsx";
 import Spark from "../components/Spark.jsx";
 import Icon from "../icons.jsx";
-import { useMessages } from "../bridge.js";
-
-/* Blank thread: one centred spark plus a headline. Conversation: a two-line
-   title block at x=76 and a full-width transcript (no bubbles), then the
-   in-thread composer. */
+import { call, useMessages } from "../bridge.js";
 
 function Block({ block }) {
   if (block.kind === "tool") {
     return (
-      <button className="msg-tool">
-        <span className="msg-tool-glyph">
-          <Icon name="CommandLinePrompt" />
-        </span>
+      <button className="msg-tool" type="button">
+        <span className="msg-tool-glyph"><Icon name="CommandLinePrompt" /></span>
         <span className="msg-tool-label">{block.detail || block.name}</span>
-        <span className="msg-tool-caret">
-          <Icon name="CaretRight" />
-        </span>
+        <span className="msg-tool-caret"><Icon name="CaretRight" /></span>
       </button>
     );
   }
@@ -36,38 +28,57 @@ function Block({ block }) {
 export default function Chat({ thread, onMenu }) {
   const messages = useMessages(thread?.id);
   const [draft, setDraft] = useState("");
-  const [sent, setSent] = useState([]);
+  const [sendError, setSendError] = useState("");
+  const [sending, setSending] = useState(false);
+  const empty = messages.length === 0;
 
-  const empty = messages.length === 0 && sent.length === 0;
-
-  const send = () => {
+  const send = async () => {
     const text = draft.trim();
-    if (!text) return;
-    setSent((s) => [...s, text]);
-    setDraft("");
+    if (!text || sending) return;
+    setSending(true);
+    setSendError("");
+    try {
+      await call("session.send", { sessionId: thread?.id ?? null, text });
+      setDraft("");
+    } catch (error) {
+      setSendError(error.message || "Message could not be sent.");
+    } finally {
+      setSending(false);
+    }
   };
+
+  const composer = (
+    <>
+      {sendError ? <div className="composer-error" role="alert">{sendError}</div> : null}
+      <Composer
+        variant={empty ? "home" : "thread"}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onSend={send}
+        placeholder="Message your configured AI provider"
+        model="Select model"
+      />
+    </>
+  );
 
   if (empty) {
     return (
       <>
         <header className="nav">
-          <button className="nav-btn" id="drawer-toggle" onClick={onMenu} aria-label="打开侧边栏">
+          <button className="nav-btn" id="drawer-toggle" onClick={onMenu} aria-label="Open navigation">
             <Icon name="Menu" />
           </button>
-
-          <button className="nav-btn" style={{ marginInlineStart: "auto" }} aria-label="无痕对话">
-            <Icon name="Ghost" />
+          <div className="nav-title">Mobile Claude Code</div>
+          <button className="nav-btn" style={{ marginInlineStart: "auto" }} aria-label="Session options">
+            <Icon name="DotsHorizontal" />
           </button>
         </header>
-
         <div className="empty">
-          <div className="empty-mark">
-            <Spark size={36} />
-          </div>
-          <h1 className="empty-title">向 Claude 提出任何问题</h1>
+          <div className="empty-mark"><Spark size={36} /></div>
+          <h1 className="empty-title">Your coding workspace starts here</h1>
+          <p className="empty-subtitle">Connect a supported AI provider to start a real session.</p>
         </div>
-
-        <Composer variant="home" value={draft} onChange={(e) => setDraft(e.target.value)} onSend={send} />
+        {composer}
       </>
     );
   }
@@ -75,61 +86,43 @@ export default function Chat({ thread, onMenu }) {
   return (
     <>
       <header className="nav nav--thread">
-        <button className="nav-btn" id="drawer-toggle" onClick={onMenu} aria-label="打开侧边栏">
+        <button className="nav-btn" id="drawer-toggle" onClick={onMenu} aria-label="Open navigation">
           <Icon name="Menu" />
         </button>
-
         <div className="nav-thread">
-          <span className="nav-thread-title">{thread?.title ?? "新会话"}</span>
-          <span className="nav-thread-sub">{thread?.repo ?? "最近"}</span>
+          <span className="nav-thread-title">{thread?.title ?? "Conversation"}</span>
+          <span className="nav-thread-sub">{thread?.repo ?? "Mobile workspace"}</span>
         </div>
-
         <div className="nav-capsule nav-capsule--thread">
-          <button className="nav-btn nav-btn--usage" aria-label="查看用量">
-            <span className="nav-ring" />
-          </button>
-          <button className="nav-btn nav-btn--more" aria-label="更多">
-            <Icon name="DotsHorizontal" />
-          </button>
+          <button className="nav-btn nav-btn--usage" aria-label="Usage information"><span className="nav-ring" /></button>
+          <button className="nav-btn nav-btn--more" aria-label="More"><Icon name="DotsHorizontal" /></button>
         </div>
       </header>
-
       <div className="scroll">
         <div className="thread">
-          {messages.map((m, i) =>
-            m.role === "user" ? (
-              <div key={i} className="msg msg--me">
-                <span className="msg-you">你:</span>
-                <div className="msg-mine">{m.text}</div>
+          {messages.map((message, index) =>
+            message.role === "user" ? (
+              <div key={message.id ?? index} className="msg msg--me">
+                <span className="msg-you">You:</span>
+                <div className="msg-mine">{message.text}</div>
               </div>
             ) : (
-              <div key={i} className="msg">
+              <div key={message.id ?? index} className="msg">
                 <div className="msg-body">
-                  {m.blocks.map((b, j) => (
-                    <Block key={j} block={b} />
+                  {(message.blocks || []).map((block, blockIndex) => (
+                    <Block key={block.id ?? blockIndex} block={block} />
                   ))}
                 </div>
                 <div className="msg-actions">
-                  <button className="msg-action" aria-label="复制">
-                    <Icon name="Copy" />
-                  </button>
-                  <button className="msg-action" aria-label="朗读">
-                    <Icon name="Speaker" />
-                  </button>
+                  <button className="msg-action" aria-label="Copy"><Icon name="Copy" /></button>
+                  <button className="msg-action" aria-label="Read aloud"><Icon name="Speaker" /></button>
                 </div>
               </div>
             )
           )}
-          {sent.map((text, i) => (
-            <div key={`s${i}`} className="msg msg--me">
-              <span className="msg-you">你:</span>
-              <div className="msg-mine">{text}</div>
-            </div>
-          ))}
         </div>
       </div>
-
-      <Composer variant="thread" value={draft} onChange={(e) => setDraft(e.target.value)} onSend={send} />
+      {composer}
     </>
   );
 }

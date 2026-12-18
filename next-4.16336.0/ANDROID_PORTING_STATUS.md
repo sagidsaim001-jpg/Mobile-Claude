@@ -80,3 +80,11 @@ Working branch: `android/arm32-port-foundation`
 - ARMv7 device installation: not tested.
 - AI provider request/streaming: not tested.
 - No feature in the matrix is currently marked Complete.
+
+
+## English UI localization (2026-12-18)
+
+- Replaced Chinese user-facing labels, placeholders, status text, and accessibility labels in the mobile Composer, Drawer, and Code screen with English.
+- Translated remaining Chinese comments in the mobile token stylesheet so the mobile source is consistently English-readable.
+- Scanned all 14 mobile JavaScript/JSX/HTML/CSS/JSON source files for CJK characters; no Chinese/Japanese/Korean characters remain in those files.
+- This is a source-level localization check. The Android bundle still needs a successful CI build and visual verification on a device.

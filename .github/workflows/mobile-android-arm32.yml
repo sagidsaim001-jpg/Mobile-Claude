@@ -49,12 +49,9 @@ jobs:
           gradle-version: "8.9"
 
       - name: Install Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install app dependencies
         working-directory: next-4.16336.0/app

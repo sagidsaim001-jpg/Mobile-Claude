@@ -1,17 +1,20 @@
 package com.sajid.mobileclaudecode
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.json.JSONObject
 
 class ActionRegistryTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val registry = ActionRegistry(context)
+    private val registry = ActionRegistry()
 
     @Test fun unknownActionsFailClosed() {
         val result = registry.dispatch("shell.exec", JSONObject())
+        assertEquals(false, result.getBoolean("ok"))
+        assertEquals("ACTION_NOT_IMPLEMENTED", result.getJSONObject("error").getString("code"))
+    }
+
+    @Test fun unsupportedSessionActionsDoNotPretendToSucceed() {
+        val result = registry.dispatch("session.send", JSONObject().put("text", "hello"))
         assertEquals(false, result.getBoolean("ok"))
         assertEquals("ACTION_NOT_IMPLEMENTED", result.getJSONObject("error").getString("code"))
     }

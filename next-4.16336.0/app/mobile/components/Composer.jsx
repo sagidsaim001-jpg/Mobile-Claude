@@ -70,7 +70,7 @@ export default function Composer({
                 className="composer-send"
                 data-ready={ready}
                 onClick={() => ready && onSend()}
-                aria-label="发送"
+                aria-label="Send"
                 disabled={!ready}
               >
                 <Icon name="ArrowUp" />

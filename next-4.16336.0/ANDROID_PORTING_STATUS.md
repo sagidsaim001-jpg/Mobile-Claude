@@ -12,7 +12,7 @@ Working branch: `android/arm32-port-foundation`
 
 - The repository contains the desktop source under `next-4.16336.0/`; the current `main` head at audit time was `fea597542f5bece01bc27fd6b22723786ae9e693`.
 - The mobile prototype is `app/mobile/` with `App.jsx`, Chat and Code screens, Drawer, Composer, styles and `bridge.js`.
-- `app/mobile/bridge.js` is explicitly an in-memory stand-in. It contains hard-coded example tasks, threads and messages; `session.send` returns `{ok:true}` without contacting a model. It is not a production backend.
+- The original `app/mobile/bridge.js` was an in-memory stand-in containing hard-coded sample tasks, threads and messages; `session.send` returned `{ok:true}` without contacting a model. On this branch it has been replaced by an Android action transport. Unsupported actions now fail visibly; no sample sessions or fake successful sends are returned.
 - The desktop action transport is exposed by `app/electron/preload.cjs` as `window.desktop.call(action, params)`, implemented through Electron IPC. It is not available in Android.
 - Desktop process ownership and service logic live in `app/electron/main.cjs` and numerous modules under `app/electron/`.
 - Desktop terminal implementation is `app/electron/terminal-service.cjs` plus `terminal-model.mjs`; it uses Node child processes and `node-pty`. The dependency is declared as `node-pty@1.2.0-beta.14`, and desktop packaging only includes the macOS arm64 prebuild. This is not evidence of ARMv7 Android compatibility.
@@ -25,8 +25,8 @@ Working branch: `android/arm32-port-foundation`
 | Feature | Original source location | Android replacement / strategy | Status | Test |
 |---|---|---|---|---|
 | Mobile UI shell | `app/mobile/**` | React/Vite static bundle hosted in a locked-down Android WebView | Partial | Source inspected; Android bundle not yet wired |
-| Mock mobile bridge | `app/mobile/bridge.js` | Replace with typed action transport to Kotlin registry and real agent services | Blocked | Confirmed mock data and fake send acknowledgement |
-| Desktop IPC | `app/electron/preload.cjs`, `main.cjs` | Explicit allow-listed Android bridge; no arbitrary method exposure | Partial | Android registry foundation added; end-to-end calls pending |
+| Mobile action transport | `app/mobile/bridge.js` | Typed action transport to Kotlin registry and real agent services | Partial | Mock arrays removed; native bridge transport wired; session/provider actions still unimplemented and correctly fail |
+| Desktop IPC | `app/electron/preload.cjs`, `main.cjs` | Explicit allow-listed Android bridge; no arbitrary method exposure | Partial | Kotlin allow-list exposes `device.info` and `permissions.status`; unsupported actions fail closed; no end-to-end agent call yet |
 | Agent runtime | `app/electron/codex.cjs`, `core-manager.cjs`, `cores/**`, `harness/**` | Provider adapters plus local/remote execution split | Blocked | Full dependency and runtime audit pending |
 | Model providers | `app/electron/cores/**`, model settings modules | HTTP(S) provider clients or authenticated remote agent | Blocked | Provider-specific migration and live connection tests pending |
 | Sessions/history | `app/electron/chat-history.cjs`, session modules | Room/SQLite persistence and session repository | Blocked | Not implemented |
@@ -58,6 +58,9 @@ Working branch: `android/arm32-port-foundation`
 - [x] Inspect Electron preload/IPC, main process, terminal service/model, core manager and package dependencies.
 - [x] Identify Swift computer-use implementation and macOS-only packaging.
 - [x] Add initial Android Gradle/Kotlin host and allow-listed action registry.
+- [x] Remove sample task/thread/message data and fake send-success behavior from the mobile bridge and chat screen.
+- [x] Add a dedicated Vite build that writes mobile assets into the Android app's packaged assets directory.
+- [x] Add GitHub Actions Android build workflow and fail-closed action-registry unit tests.
 - [ ] Inspect full `app/src/`, `harness/`, provider registry, action registry and all mobile UI dependencies.
 - [ ] Implement and test React-to-Android bridge contract; remove mock data from production paths.
 - [ ] Implement secure credential persistence and provider connection tests.
@@ -71,8 +74,9 @@ Working branch: `android/arm32-port-foundation`
 
 - Repository and branch access: verified through GitHub.
 - Source audit: initial high-value files inspected; full audit remains in progress.
-- Android Gradle build: CI run #2 reached Android SDK setup but failed before dependency installation because the setup action attempted to install the obsolete SDK package `tools` ("Failed to find package 'tools'"). The workflow was corrected to request explicit supported packages: `platform-tools`, `platforms;android-35`, and `build-tools;35.0.0`. A post-fix build has not yet completed.
+- Android Gradle build: CI runs #1-#8 exposed two setup issues: the old Android SDK setup action attempted to install the removed `tools` package, and its `packages` input was initially formatted as multiline text. Workflow now uses `android-actions/setup-android@v4` and a space-separated package list (`platform-tools platforms;android-35 build-tools;35.0.0`). The first post-fix run is queued/in progress; no successful Gradle build is confirmed yet.
 - APK artifact: none produced in this checkpoint.
+- React bridge smoke test: not run yet. Native `device.info` and `permissions.status` actions exist; provider setup, session persistence and streaming generation remain unimplemented.
 - ARMv7 device installation: not tested.
 - AI provider request/streaming: not tested.
 - No feature in the matrix is currently marked Complete.

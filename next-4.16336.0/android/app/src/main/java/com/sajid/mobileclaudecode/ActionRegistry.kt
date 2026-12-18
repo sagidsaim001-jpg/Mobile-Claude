@@ -1,6 +1,5 @@
 package com.sajid.mobileclaudecode
 
-import android.content.Context
 import android.os.Build
 import org.json.JSONObject
 
@@ -8,7 +7,7 @@ import org.json.JSONObject
  * Explicit Android action allow-list. Never dispatch arbitrary class names,
  * reflection targets, shell commands, or method names supplied by JavaScript.
  */
-class ActionRegistry(private val context: Context) {
+class ActionRegistry {
     fun dispatch(action: String, params: JSONObject): JSONObject {
         return when (action) {
             "device.info" -> JSONObject()

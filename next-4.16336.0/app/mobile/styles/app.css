@@ -950,7 +950,7 @@ button {
   color: var(--ios-ink-3);
 }
 
-/* footer: the 44pt "查看全部" row and the avatar/pill row overlap by 23pt in
+/* footer: the 44pt "View all" row and the avatar/pill row overlap by 23pt in
    the shipping layout (861…905 over 882…926), so both are pinned. */
 .drawer-foot {
   position: relative;
@@ -1020,7 +1020,7 @@ button {
 }
 
 /* floating action bar over the Code list: search disc 44 @24, solid
-   "新建会话" pill ending 24 from the trailing edge, centred at y=900 */
+   "New session" pill ending 24 from the trailing edge, centred at y=900 */
 .code-float {
   position: absolute;
   inset-inline: 0;

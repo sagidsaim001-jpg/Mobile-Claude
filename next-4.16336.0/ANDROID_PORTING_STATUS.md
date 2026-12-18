@@ -88,3 +88,15 @@ Working branch: `android/arm32-port-foundation`
 - Translated remaining Chinese comments in the mobile token stylesheet so the mobile source is consistently English-readable.
 - Scanned all 14 mobile JavaScript/JSX/HTML/CSS/JSON source files for CJK characters; no Chinese/Japanese/Korean characters remain in those files.
 - This is a source-level localization check. The Android bundle still needs a successful CI build and visual verification on a device.
+
+
+## Provider-backed chat and local sessions (2026-12-18)
+
+- Added an Anthropic provider settings panel to the mobile drawer. The user enters their own API key and model ID; the key is passed directly to the Android bridge and is not stored in browser storage.
+- Added Android Keystore AES-GCM encryption for the saved provider key. The key is not returned by the provider status action.
+- Added a private SQLite session/message store with session listing and message retrieval.
+- Implemented a first non-streaming Anthropic Messages API request path for `session.send`. API errors are returned as visible errors; the app does not fabricate assistant replies.
+- Updated the mobile chat to create a session on first send, refresh existing messages after replies, and refresh the recent-session drawer.
+- Added Robolectric checks for provider status privacy and local session creation/listing.
+- This is a first real provider-backed chat slice, not yet a complete coding agent. Streaming, tool-use loop, workspace/file access, safe terminal, Git operations, MCP, background workflows, and Android computer-use remain unimplemented. API usage may be billed by Anthropic; the app includes no free API credits.
+- CI run #25 previously built the ARM32-target debug APK successfully (4,053,053-byte artifact ZIP containing a 4,336,352-byte APK). The new provider implementation is awaiting CI validation and has not been device-tested.

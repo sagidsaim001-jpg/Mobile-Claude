@@ -16,7 +16,7 @@ export default function Composer({
   const inThread = variant === "thread";
   const hint = placeholder || (inThread ? "为这一轮之后排队…" : "与 Claude 对话");
   // the in-thread picker is 118 wide and drops the effort suffix, as shipped
-  const modelLabel = model || (inThread ? "Opus 5.5" : "Opus 5.5 Max");
+  const modelLabel = model || "Select model";
 
   return (
     <div className={inThread ? "composer composer--thread" : "composer"}>

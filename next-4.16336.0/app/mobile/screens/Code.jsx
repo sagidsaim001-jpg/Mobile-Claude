@@ -44,7 +44,11 @@ export default function Code({ onMenu, onOpen }) {
         <div className="code-sessions-label">会话</div>
 
         <div className="code-rows">
-          {tasks.map((t) => (
+          {tasks.length === 0 ? (
+            <div className="code-empty" role="status">
+              No coding sessions are available yet. Connect an agent before starting a real task.
+            </div>
+          ) : tasks.map((t) => (
             <button key={t.id} className="code-row" onClick={() => onOpen?.(t)}>
               <span className="code-row-glyph" data-tone={t.status}>
                 {t.status === "running" ? <Icon name="ArrowClockwise" /> : <i className="code-row-circle" />}
